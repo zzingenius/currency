@@ -18,8 +18,8 @@ class CurrencyTask {
     private val gson = Gson()
 
     fun getLiveRates(apiKey: String, callback: (CurrencyResponse?) -> Unit){
+//        val url = "https://api.currencylayer.com/convert?access_key=$apiKey&from=USD&to=$country&amount=$amount"
         val url = "http://apilayer.net/api/live?access_key=$apiKey"
-
         val request = Request.Builder()
             .url(url)
             .build()
@@ -39,9 +39,7 @@ class CurrencyTask {
                         callback(null)
                     }
                 }
-
             }
-
         })
 
     }

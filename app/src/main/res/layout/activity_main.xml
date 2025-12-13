@@ -57,7 +57,6 @@
         android:id="@+id/tv_get_exchange"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="환율"
         android:textSize="28sp"
         app:layout_constraintStart_toEndOf="@id/tv_exchange"
         app:layout_constraintTop_toTopOf="@id/tv_exchange"
