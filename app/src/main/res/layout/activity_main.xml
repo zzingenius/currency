@@ -7,7 +7,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".MainActivity">
-
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="wrap_content"
@@ -108,17 +107,19 @@
         app:layout_constraintTop_toTopOf="@id/tv_receive"
         app:layout_constraintBottom_toBottomOf="@id/tv_receive"
         />
+
+    <!-- 키보드 모드 변경 참고 자료 : https://geuny.tistory.com/152 !-->
     <EditText
         android:id="@+id/edit"
         android:layout_width="70dp"
         android:layout_height="wrap_content"
-        android:hint="100"
+        android:hint="금액"
         android:textSize="28sp"
         app:layout_constraintStart_toEndOf="@id/tv_amount"
         app:layout_constraintTop_toTopOf="@id/tv_amount"
         app:layout_constraintBottom_toBottomOf="@id/tv_amount"
         app:layout_constraintEnd_toStartOf="@id/tv_unit"
-
+        android:inputType="numberDecimal"
         />
 
     <TextView
@@ -142,6 +143,28 @@
         android:layout_marginLeft="10dp"
         android:textSize="20sp"
         />
+    <ImageView
+        android:id="@+id/iv_help"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:src="@drawable/notice"
+        app:layout_constraintTop_toTopOf="@id/tv_amount"
+        app:layout_constraintBottom_toBottomOf="@id/tv_amount"
+        app:layout_constraintEnd_toStartOf="@id/tv_amount"
+        android:layout_marginRight="5dp"
+        />
+    <TextView
+        android:id="@+id/tv_help"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="최대 10,000 USD까지 송금 가능합니다."
+        android:textSize="17sp"
+        app:layout_constraintStart_toStartOf="@id/iv_help"
+        app:layout_constraintTop_toBottomOf="@id/iv_help"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/radius"
+        android:padding="5dp"
+        android:visibility="invisible"/>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
