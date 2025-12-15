@@ -2,13 +2,13 @@ package com.jieun.currency
 
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.jieun.currency.data.CurrencyTask
@@ -22,7 +22,7 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val currencyTask = CurrencyTask()
-    private val API_KEY: String = "-"
+    private val apiKey = BuildConfig.API_KEY
     private lateinit var country: String  //수취국가
     private var timestamp: Long = 0
     private var exchange_rate: Double = 0.0
@@ -35,12 +35,11 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         //스피너 사용법 참고 : https://black-jin0427.tistory.com/222
-        val spinner = findViewById<Spinner>(R.id.spinner)
         val items = resources.getStringArray(R.array.items)
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)
 
-        spinner.adapter = adapter
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+        binding.spinner.adapter = adapter
+        binding.spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 when(position){
                     0 -> country = "KRW"
@@ -75,21 +74,28 @@ class MainActivity : AppCompatActivity() {
 
     }
     private fun fetchData(){
-        currencyTask.getLiveRates(API_KEY){ response ->
+        currencyTask.getLiveRates(apiKey){ response ->
             runOnUiThread {
                 if(response != null){
-                    Log.d("응답", response.success.toString())
-                    if(response.error!=null)
-                        Log.e("에러", response.error?.get("code").toString())
-                    timestamp = response.timestamp
-                    val time = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(timestamp * 1000)
-                    binding.tvDate.text = "조회시간 : $time"
+                    if(response.success){
+                        //정상적으로 응답을 받았을 때
+                        timestamp = response.timestamp
+                        val time = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(timestamp * 1000)
+                        binding.tvDate.text = "조회시간 : $time"
 
-                    exchange_rate = response.quotes["USD$country"] ?: 0.0
-                    val rateFormat = DecimalFormat("#,##0.00").format(exchange_rate)
-                    binding.tvGetExchange.text = "$rateFormat $country/USD"
+                        exchange_rate = response.quotes["USD$country"] ?: 0.0
+                        val rateFormat = DecimalFormat("#,##0.00").format(exchange_rate)
+                        binding.tvGetExchange.text = "$rateFormat $country/USD"
+                    }else{
+                        //api 오류 났을 시
+                        val errorCode = response.error?.get("code") as Double
+                        showErrorDialog(errorCode)
+                        shutDown()
+                    }
 
-
+                }else{
+                    showErrorDialog(1.0) //네트워크 연결 오류
+                    shutDown()
                 }
             }
         }
@@ -111,7 +117,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkInput(input: Double){
         if(input <= 0.0 || input >10000.0){
-            showDialog()
+            showErrorDialog(0.0)
             binding.edit.text = null
             binding.tvResult.visibility = View.INVISIBLE
         }else{
@@ -121,10 +127,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showDialog(){
-        val dialog = ErrorDialog(this)
+    private fun showErrorDialog(num: Double){
+        val dialog = ErrorDialog(this, num)
         dialog.show()
     }
+    private fun shutDown(){
+        //오류 시 강제 종료
+        Handler(Looper.getMainLooper()).postDelayed({
+            finish()
+        }, 1500)
+    }
+
 
 
 

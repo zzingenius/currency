@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,8 +7,10 @@ plugins {
 
 android {
     namespace = "com.jieun.currency"
-    compileSdk {
-        version = release(36)
+    compileSdk = 36
+    buildFeatures {
+        buildConfig = true
+        viewBinding = true
     }
 
     defaultConfig {
@@ -16,6 +20,15 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        val properties = Properties()
+        properties.load(project.rootProject.file("local.properties").inputStream())
+        val apiKey = properties.getProperty("API_KEY") ?: ""
+
+        buildConfigField(
+            "String",
+            "API_KEY",
+            "\"$apiKey\""
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -35,9 +48,7 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
-    buildFeatures {
-        viewBinding = true
-    }
+
 }
 
 dependencies {
