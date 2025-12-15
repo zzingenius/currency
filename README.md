@@ -91,6 +91,14 @@ _송금 국가는 USD로 고정_
     >
     </translate>
     ```
+ - API 오류나 네트워크 연결 실패 시 오류 팝업을 띄우고 1.5초 후 앱을 종료하도록 예외 처리를 했습니다.
+   ```
+   val errorCode = response.error?.get("code") as Double
+                        showErrorDialog(errorCode)
+                        shutDown()
+   ```
+   ![ezgif-55a80f666d38cf8b](https://github.com/user-attachments/assets/543434a5-77f7-4d1f-b66a-dbf07368bba8)
+   
 
    ### 아쉬운 점 및 개선 사항 ###
    - 송금 국가, 수취 국가, 송금 금액을한 번에 전달할 수 있는 API 엔드 포인트가 존재했으나\
