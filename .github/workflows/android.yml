@@ -1,0 +1,28 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '11'
+
+      - name: Create local.properties
+        run: |
+          echo "API_KEY=${{ secrets.API_KEY }}" > local.properties
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+        
+      - name: Build
+        run: ./gradlew assembleDebug
