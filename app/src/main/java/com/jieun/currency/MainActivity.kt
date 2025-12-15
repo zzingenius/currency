@@ -23,6 +23,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val currencyTask = CurrencyTask()
     private val apiKey = BuildConfig.API_KEY
+    /**
+     API키 이메일로 별도 제출합니다!
+     */
     private lateinit var country: String  //수취국가
     private var timestamp: Long = 0
     private var exchange_rate: Double = 0.0
@@ -74,6 +77,7 @@ class MainActivity : AppCompatActivity() {
 
     }
     private fun fetchData(){
+        /**API키는 이메일로 별도 제출했습니다!*/
         currencyTask.getLiveRates(apiKey){ response ->
             runOnUiThread {
                 if(response != null){
